@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+
+{% block title %}Carrinho - BookStore{% endblock %}
+
+{% block content %}
+<div class="cart-container">
+    <div class="container">
+        <div class="cart-header">
+            <h1>🛒 Meu Carrinho</h1>
+            <p>{{ itens|length }} item(ns) no carrinho</p>
+        </div>
+
+        {% if itens %}
+        <div class="cart-grid">
+            <div class="cart-main">
+                <div class="cart-items">
+                    {% for item in itens %}
+                    <div class="cart-item">
+                        <img src="{{ item.livro.imagem_url or 'https://via.placeholder.com/120x160' }}"
+                            alt="{{ item.livro.titulo }}" class="cart-item-img">
+
+                        <div class="cart-item-details">
+                            <h3>{{ item.livro.titulo }}</h3>
+                            <p class="item-author">{{ item.livro.autor }}</p>
+                            <p class="item-category">{{ item.livro.categoria }}</p>
+                            <div class="item-stock">
+                                {% if item.livro.estoque > 0 %}
+                                <span class="stock-available">✓ Em estoque</span>
+                                {% else %}
+                                <span class="stock-unavailable">✗ Indisponível</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="cart-item-quantity">
+                            <label>Quantidade:</label>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn quantity-minus">−</button>
+                                <input type="number" value="{{ item.quantidade }}" min="1" max="10"
+                                    data-item-id="{{ item.id }}" readonly>
+                                <button class="quantity-btn quantity-plus">+</button>
+                            </div>
+                        </div>
+
+                        <div class="cart-item-price">
+                            <div class="price-label">Preço unitário:</div>
+                            <div class="price-unit">MT {{ "%.2f"|format(item.livro.preco) }}</div>
+                            <div class="price-label">Subtotal:</div>
+                            <div class="price-total">MT {{ "%.2f"|format(item.livro.preco * item.quantidade) }}</div>
+                        </div>
+
+                        <a href="{{ url_for('main.remover_carrinho', item_id=item.id) }}" class="btn-remove"
+                            title="Remover item">
+                            ✕
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="cart-actions">
+                    <a href="{{ url_for('main.livros') }}" class="btn-continue">← Continuar Comprando</a>
+                    <button class="btn-clear-cart">Limpar Carrinho</button>
+                </div>
+            </div>
+
+            <div class="cart-sidebar">
+                <div class="cart-summary">
+                    <h3>Resumo do Pedido</h3>
+
+                    <div class="summary-row">
+                        <span>Subtotal ({{ itens|length }} itens)</span>
+                        <span class="subtotal-amount">MT {{ "%.2f"|format(total) }}</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Frete</span>
+                        <span class="shipping-cost">Grátis</span>
+                    </div>
+
+                    <div class="summary-row discount-row">
+                        <span>Desconto</span>
+                        <span class="discount-amount">- MT 0,00</span>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <strong class="total-amount">MT {{ "%.2f"|format(total) }}</strong>
+                    </div>
+
+                    <a href="{{ url_for('main.checkout') }}" class="btn-checkout">
+                        Finalizar Compra
+                    </a>
+
+                    <div class="payment-methods-icons">
+                        <span title="Cartão de Crédito">💳</span>
+                        <span title="PIX">📱</span>
+                        <span title="Boleto">🧾</span>
+                        <span title="Cartão de Débito">💰</span>
+                    </div>
+
+                    <div class="security-info">
+                        <span>🔒 Pagamento 100% seguro</span>
+                    </div>
+                </div>
+
+                <div class="coupon-box">
+                    <h4>Cupom de Desconto</h4>
+                    <form class="coupon-form">
+                        <input type="text" placeholder="Digite seu cupom" class="coupon-input">
+                        <button type="submit" class="btn-apply-coupon">Aplicar</button>
+                    </form>
+                </div>
+
+                <div class="shipping-info">
+                    <h4>📦 Informações de Entrega</h4>
+                    <ul>
+                        <li>✓ Frete grátis em compras acima de R$ 100</li>
+                        <li>✓ Entrega em até 7 dias úteis</li>
+                        <li>✓ Rastreamento completo do pedido</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <div class="empty-cart-icon">🛒</div>
+            <h2>Seu carrinho está vazio</h2>
+            <p>Adicione livros ao carrinho para começar suas compras!</p>
+            <a href="{{ url_for('main.livros') }}" class="btn-primary-large">
+                Explorar Livros
+            </a>
+
+            <div class="suggestions">
+                <h3>Você pode gostar de:</h3>
+                <div class="suggestions-grid">
+                    <div class="suggestion-card">
+                        <span class="suggestion-icon">📚</span>
+                        <h4>Bestsellers</h4>
+                        <a href="{{ url_for('main.livros') }}?bestseller=true">Ver todos</a>
+                    </div>
+                    <div class="suggestion-card">
+                        <span class="suggestion-icon">🔥</span>
+                        <h4>Promoções</h4>
+                        <a href="{{ url_for('main.livros') }}?promocao=true">Ver ofertas</a>
+                    </div>
+                    <div class="suggestion-card">
+                        <span class="suggestion-icon">⭐</span>
+                        <h4>Mais Vendidos</h4>
+                        <a href="{{ url_for('main.livros') }}">Explorar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .cart-container {
+        padding: 40px 0;
+        background: var(--surface);
+        min-height: calc(100vh - 200px);
+    }
+
+    .cart-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .cart-header h1 {
+        font-size: 36px;
+        margin-bottom: 8px;
+    }
+
+    .cart-header p {
+        color: var(--text-secondary);
+    }
+
+    .cart-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 32px;
+    }
+
+    .cart-items {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 120px 1fr auto auto auto;
+        gap: 24px;
+        align-items: center;
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        position: relative;
+    }
+
+    .cart-item-img {
+        width: 120px;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .cart-item-details h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .item-author {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .item-category {
+        color: var(--accent-color);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .item-stock {
+        font-size: 14px;
+    }
+
+    .stock-available {
+        color: var(--success-color);
+    }
+
+    .stock-unavailable {
+        color: var(--danger-color);
+    }
+
+    .cart-item-quantity label {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+    }
+
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .quantity-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+    }
+
+    .quantity-btn:hover {
+        background: var(--surface);
+    }
+
+    .quantity-controls input {
+        width: 60px;
+        height: 32px;
+        text-align: center;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .cart-item-price {
+        text-align: right;
+    }
+
+    .price-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+    }
+
+    .price-unit {
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .price-total {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .btn-remove {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 32px;
+        height: 32px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+        background: var(--danger-color);
+        color: white;
+        border-color: var(--danger-color);
+    }
+
+    .cart-actions {
+        display: flex;
+        justify-content: space-between;
+        padding: 24px;
+        background: white;
+        border-radius: 12px;
+        margin-top: 24px;
+    }
+
+    .btn-continue {
+        padding: 12px 24px;
+        background: white;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-continue:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-clear-cart {
+        padding: 12px 24px;
+        background: white;
+        color: var(--danger-color);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .cart-summary {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        position: sticky;
+        top: 100px;
+    }
+
+    .cart-summary h3 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    .discount-row {
+        color: var(--success-color);
+    }
+
+    .summary-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 16px 0;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        margin-bottom: 24px;
+    }
+
+    .summary-total strong {
+        font-size: 24px;
+        color: var(--primary-color);
+    }
+
+    .btn-checkout {
+        display: block;
+        width: 100%;
+        padding: 16px;
+        background: var(--primary-color);
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        transition: transform 0.2s;
+    }
+
+    .btn-checkout:hover {
+        transform: translateY(-2px);
+    }
+
+    .payment-methods-icons {
+        display: flex;
+        justify-content: space-around;
+        font-size: 24px;
+        margin-bottom: 16px;
+    }
+
+    .security-info {
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .coupon-box,
+    .shipping-info {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 16px;
+    }
+
+    .coupon-box h4,
+    .shipping-info h4 {
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .coupon-form {
+        display: flex;
+        gap: 8px;
+    }
+
+    .coupon-input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .btn-apply-coupon {
+        padding: 10px 20px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .shipping-info ul {
+        list-style: none;
+        font-size: 14px;
+    }
+
+    .shipping-info li {
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 16px;
+    }
+
+    .empty-cart-icon {
+        font-size: 96px;
+        margin-bottom: 24px;
+    }
+
+    .empty-cart h2 {
+        font-size: 32px;
+        margin-bottom: 16px;
+    }
+
+    .empty-cart p {
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+        font-size: 18px;
+    }
+
+    .suggestions {
+        margin-top: 60px;
+    }
+
+    .suggestions h3 {
+        font-size: 24px;
+        margin-bottom: 24px;
+    }
+
+    .suggestions-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .suggestion-card {
+        padding: 32px;
+        background: var(--surface);
+        border-radius: 12px;
+        transition: transform 0.2s;
+    }
+
+    .suggestion-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .suggestion-icon {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 16px;
+    }
+
+    .suggestion-card h4 {
+        margin-bottom: 8px;
+    }
+
+    .suggestion-card a {
+        color: var(--accent-color);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @media (max-width: 1024px) {
+        .cart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-item {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .suggestions-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    // Quantity controls functionality
+    document.querySelectorAll('.quantity-minus').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const input = this.parentElement.querySelector('input');
+            if (parseInt(input.value) > 1) {
+                input.value = parseInt(input.value) - 1;
+            }
+        });
+    });
+
+    document.querySelectorAll('.quantity-plus').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const input = this.parentElement.querySelector('input');
+            if (parseInt(input.value) < 10) {
+                input.value = parseInt(input.value) + 1;
+            }
+        });
+    });
+
+    // Clear cart confirmation
+    const clearBtn = document.querySelector('.btn-clear-cart');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            if (confirm('Tem certeza que deseja limpar o carrinho?')) {
+                window.location.href = "{{ url_for('main.carrinho') }}?clear=true";
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,189 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from app import db
+from models import Livro, Pedido, ItemPedido, Favorito, Carrinho
+from sqlalchemy import func
+
+main_bp = Blueprint('main', __name__)
+
+
+@main_bp.route('/')
+def home():
+    # Livros em destaque
+    livros_destaque = Livro.query.filter_by(bestseller=True).limit(3).all()
+
+    # Bestsellers desta semana
+    bestsellers = Livro.query.filter_by(bestseller=True).order_by(Livro.avaliacao.desc()).limit(4).all()
+
+    # Categorias populares
+    categorias = db.session.query(
+        Livro.categoria,
+        func.count(Livro.id).label('total')
+    ).group_by(Livro.categoria).all()
+
+    # Estatísticas
+    total_livros = Livro.query.count()
+    total_leitores = db.session.query(func.count(func.distinct(Pedido.user_id))).scalar() or 0
+
+    return render_template('home.html',
+                           livros_destaque=livros_destaque,
+                           bestsellers=bestsellers,
+                           categorias=categorias,
+                           total_livros=total_livros,
+                           total_leitores=total_leitores)
+
+
+@main_bp.route('/livros')
+def livros():
+    categoria = request.args.get('categoria', '')
+    busca = request.args.get('busca', '')
+
+    query = Livro.query
+
+    if categoria:
+        query = query.filter_by(categoria=categoria)
+
+    if busca:
+        query = query.filter(
+            (Livro.titulo.contains(busca)) |  # ✅ contains corrigido
+            (Livro.autor.contains(busca))
+        )
+
+    livros = query.all()
+    categorias = db.session.query(Livro.categoria).distinct().all()
+
+    return render_template('livros.html',
+                           livros=livros,
+                           categorias=categorias,
+                           categoria_selecionada=categoria)
+
+
+@main_bp.route('/livro/<int:livro_id>')
+def livro_detalhe(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+    livros_relacionados = Livro.query.filter_by(categoria=livro.categoria).filter(Livro.id != livro_id).limit(4).all()
+
+    return render_template('livro_detalhe.html', livro=livro, livros_relacionados=livros_relacionados)
+
+
+@main_bp.route('/carrinho')
+@login_required
+def carrinho():
+    itens_carrinho = Carrinho.query.filter_by(user_id=current_user.id).all()
+    total = sum(item.livro.preco * item.quantidade for item in itens_carrinho)
+    return render_template('carrinho.html', itens=itens_carrinho, total=total)
+
+
+@main_bp.route('/carrinho/adicionar/<int:livro_id>', methods=['POST'])  # ✅ methods corrigido
+@login_required
+def adicionar_carrinho(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+
+    item_existente = Carrinho.query.filter_by(
+        user_id=current_user.id,
+        livro_id=livro.id
+    ).first()
+
+    if item_existente:
+        item_existente.quantidade += 1  # ✅ corrigido
+    else:
+        novo_item = Carrinho(user_id=current_user.id, livro_id=livro_id)
+        db.session.add(novo_item)
+
+    db.session.commit()
+    flash('Livro adicionado ao carrinho!', 'success')
+    return redirect(request.referrer or url_for('main.home'))
+
+
+@main_bp.route('/carrinho/remover/<int:item_id>')
+@login_required
+def remover_carrinho(item_id):
+    item = Carrinho.query.get_or_404(item_id)
+    if item.user_id == current_user.id:
+        db.session.delete(item)
+        db.session.commit()
+        flash('Item removido do carrinho', 'info')
+    return redirect(url_for('main.carrinho'))
+
+
+@main_bp.route('/checkout', methods=['POST'])  # ✅ methods adicionado
+@login_required
+def checkout():
+    itens_carrinho = Carrinho.query.filter_by(user_id=current_user.id).all()
+
+    if not itens_carrinho:
+        flash('Seu carrinho está vazio', 'danger')
+        return redirect(url_for('main.home'))
+
+    total = sum(item.livro.preco * item.quantidade for item in itens_carrinho)
+    endereco = request.form.get('endereco')
+
+    novo_pedido = Pedido(
+        user_id=current_user.id,
+        total=total,
+        endereco_entrega=endereco,
+        status='Confirmado'
+    )
+    db.session.add(novo_pedido)
+    db.session.flush()
+
+    for item in itens_carrinho:
+        item_pedido = ItemPedido(
+            pedido_id=novo_pedido.id,  # ✅ corrigido
+            livro_id=item.livro_id,
+            quantidade=item.quantidade,
+            preco_unitario=item.livro.preco
+        )
+        db.session.add(item_pedido)
+        db.session.delete(item)
+
+    db.session.commit()
+    flash('Pedido realizado com sucesso!', 'success')
+    return redirect(url_for('main.dashboard'))
+
+
+@main_bp.route('/dashboard')
+@login_required
+def dashboard():
+    pedidos = Pedido.query.filter_by(user_id=current_user.id).order_by(Pedido.data_pedido.desc()).all()
+    favoritos = Favorito.query.filter_by(user_id=current_user.id).all()  # ✅ filter_by corrigido
+    return render_template('dashboard.html', pedidos=pedidos, favoritos=favoritos)  # ✅ corrigido
+
+
+@main_bp.route('/favoritos/adicionar/<int:livro_id>')  # ✅ @main_bp.route corrigido
+@login_required
+def adicionar_favoritos(livro_id):  # ✅ parâmetro corrigido
+    favorito_existente = Favorito.query.filter_by(  # ✅ filter_by corrigido
+        user_id=current_user.id,
+        livro_id=livro_id
+    ).first()
+
+    if not favorito_existente:
+        novo_favorito = Favorito(user_id=current_user.id, livro_id=livro_id)
+        db.session.add(novo_favorito)
+        db.session.commit()
+        flash('Livro adicionado aos favoritos!', 'success')
+
+    return redirect(request.referrer or url_for('main.home'))
+
+
+@main_bp.route('/favoritos/remover/<int:livro_id>')
+@login_required
+def remover_favoritos(livro_id):
+    favorito = Favorito.query.filter_by(  # ✅ filter_by corrigido
+        user_id=current_user.id,
+        livro_id=livro_id
+    ).first()  # ✅ () adicionado
+
+    if favorito:
+        db.session.delete(favorito)
+        db.session.commit()
+        flash('Livro removido dos Favoritos.', 'info')
+
+    return redirect(request.referrer or url_for('main.dashboard'))
+
+
+@main_bp.route('/user_profile')
+@login_required
+def user_profile():
+    return render_template('user_profile.html', user=current_user)

@@ -1,0 +1,315 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Gerenciamento de Produtos{% endblock %}
+{% block page_title %}Gerenciamento de Produtos{% endblock %}
+
+{% block content %}
+<div class="produtos-container">
+  <!-- Header com botão adicionar -->
+  <div class="produtos-header">
+    <div>
+      <h2><i class="fas fa-boxes"></i> Lista de Produtos</h2>
+      <p class="subtitle">{{ livros|length }} produto(s) cadastrado(s)</p>
+    </div>
+    <button class="btn-add-product" onclick="openAddModal()">
+      <i class="fas fa-plus"></i> Adicionar Novo Livro
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <form method="GET" action="{{ url_for('admin.produtos') }}" class="filters-form">
+      <div class="filter-group">
+        <label for="categoria">Categoria</label>
+        <select name="categoria" id="categoria" class="form-select">
+          <option value="">Todas</option>
+          {% for cat in categorias %}
+          <option value="{{ cat[0] }}" {% if categoria_filter==cat[0] %}selected{% endif %}>{{ cat[0] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group flex-grow">
+        <label for="busca">Buscar</label>
+        <input type="text" name="busca" placeholder="Título ou autor..." class="form-input">
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn-filter">
+          <i class="fas fa-search"></i> Buscar
+        </button>
+        <a href="{{ url_for('admin.produtos') }}" class="btn-clear">
+          <i class="fas fa-times"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Grid de Produtos -->
+  <div class="produtos-grid">
+    {% for livro in livros %}
+    <div class="produto-card {% if not livro.ativo %}inactive{% endif %}">
+      <div class="produto-image">
+        {% if livro.imagem_url %}
+        <img src="{{ livro.imagem_url }}" alt="{{ livro.titulo }}">
+        {% else %}
+        <div class="no-image">
+          <i class="fas fa-book"></i>
+        </div>
+        {% endif %}
+
+        <div class="produto-badges">
+          {% if livro.bestseller %}
+          <span class="badge-bestseller"><i class="fas fa-star"></i> Bestseller</span>
+          {% endif %}
+          {% if livro.promocao %}
+          <span class="badge-promo"><i class="fas fa-tag"></i> Promoção</span>
+          {% endif %}
+          {% if not livro.ativo %}
+          <span class="badge-inactive"><i class="fas fa-ban"></i> Inativo</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="produto-info">
+        <h3 class="produto-title">{{ livro.titulo }}</h3>
+        <p class="produto-author"><i class="fas fa-user-edit"></i> {{ livro.autor }}</p>
+        <p class="produto-category"><i class="fas fa-bookmark"></i> {{ livro.categoria }}</p>
+
+        <div class="produto-details">
+          <div class="detail-item">
+            <span class="label">Preço:</span>
+            <span class="value price">{{ "%.2f"|format(livro.preco) }} MT</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Estoque:</span>
+            <span class="value {% if livro.estoque < 5 %}text-danger{% endif %}">{{ livro.estoque }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Avaliação:</span>
+            <span class="value">
+              <i class="fas fa-star text-warning"></i> {{ "%.1f"|format(livro.avaliacao) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="produto-actions">
+        <button class="btn-action-small btn-edit" onclick="openEditModal({{ livro.id }})" title="Editar">
+          <i class="fas fa-edit"></i>
+        </button>
+
+        <form method="POST" action="{{ url_for('admin.toggle_ativo_produto', livro_id=livro.id) }}"
+          style="display: inline;">
+          <button type="submit" class="btn-action-small btn-toggle"
+            title="{% if livro.ativo %}Desativar{% else %}Ativar{% endif %}">
+            <i class="fas fa-{% if livro.ativo %}eye-slash{% else %}eye{% endif %}"></i>
+          </button>
+        </form>
+
+        <button class="btn-action-small btn-delete" onclick="confirmDelete({{ livro.id }}, '{{ livro.titulo }}')"
+          title="Deletar">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state full-width">
+      <i class="fas fa-box-open"></i>
+      <p>Nenhum produto encontrado</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Modal Adicionar/Editar Produto -->
+<div id="produtoModal" class="modal">
+  <div class="modal-content modal-large">
+    <div class="modal-header">
+      <h2 id="modal-title"><i class="fas fa-plus"></i> Adicionar Novo Livro</h2>
+      <button class="modal-close" onclick="closeModal('produtoModal')">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="produtoForm" method="POST" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="titulo">Título *</label>
+            <input type="text" name="titulo" id="titulo" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="autor">Autor *</label>
+            <input type="text" name="autor" id="autor" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="categoria">Categoria *</label>
+            <select name="categoria" id="categoria-input" class="form-select" required>
+              <option value="">Selecione...</option>
+              <option value="Ficção">Ficção</option>
+              <option value="Não-Ficção">Não-Ficção</option>
+              <option value="Romance">Romance</option>
+              <option value="Mistério">Mistério</option>
+              <option value="Fantasia">Fantasia</option>
+              <option value="Biografia">Biografia</option>
+              <option value="Autoajuda">Autoajuda</option>
+              <option value="Tecnologia">Tecnologia</option>
+              <option value="Infantil">Infantil</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="preco">Preço (MT) *</label>
+            <input type="number" step="0.01" name="preco" id="preco" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="preco_original">Preço Original (MT)</label>
+            <input type="number" step="0.01" name="preco_original" id="preco_original" class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label for="estoque">Estoque *</label>
+            <input type="number" name="estoque" id="estoque" class="form-input" value="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="avaliacao">Avaliação (0-5)</label>
+            <input type="number" step="0.1" min="0" max="5" name="avaliacao" id="avaliacao" class="form-input"
+              value="0">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="imagem_url">URL da Imagem</label>
+            <input type="url" name="imagem_url" id="imagem_url" class="form-input" placeholder="https://...">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="descricao">Descrição</label>
+            <textarea name="descricao" id="descricao" class="form-textarea" rows="4"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="bestseller" id="bestseller">
+              <span>Bestseller</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="promocao" id="promocao">
+              <span>Em Promoção</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="ativo" id="ativo" checked>
+              <span>Produto Ativo</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('produtoModal')">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <i class="fas fa-save"></i> Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmação de Delete -->
+<div id="deleteModal" class="modal">
+  <div class="modal-content modal-small">
+    <div class="modal-header">
+      <h2><i class="fas fa-exclamation-triangle"></i> Confirmar Exclusão</h2>
+      <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <p>Tem certeza que deseja deletar o livro <strong id="delete-livro-nome"></strong>?</p>
+      <p class="text-warning"><i class="fas fa-exclamation-circle"></i> Esta ação não pode ser desfeita!</p>
+
+      <form id="deleteForm" method="POST">
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('deleteModal')">Cancelar</button>
+          <button type="submit" class="btn-danger">
+            <i class="fas fa-trash"></i> Deletar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function openAddModal() {
+    const modal = document.getElementById('produtoModal');
+    const form = document.getElementById('produtoForm');
+    const title = document.getElementById('modal-title');
+
+    title.innerHTML = '<i class="fas fa-plus"></i> Adicionar Novo Livro';
+    form.action = '/admin/produto/novo';
+    form.reset();
+
+    modal.style.display = 'flex';
+  }
+
+  function openEditModal(livroId) {
+    const modal = document.getElementById('produtoModal');
+    const form = document.getElementById('produtoForm');
+    const title = document.getElementById('modal-title');
+
+    title.innerHTML = '<i class="fas fa-edit"></i> Editar Livro';
+    form.action = `/admin/produto/${livroId}/editar`;
+
+    // Carregar dados do livro
+    fetch(`/admin/produto/${livroId}`)
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('titulo').value = data.titulo;
+        document.getElementById('autor').value = data.autor;
+        document.getElementById('categoria-input').value = data.categoria;
+        document.getElementById('preco').value = data.preco;
+        document.getElementById('preco_original').value = data.preco_original || '';
+        document.getElementById('estoque').value = data.estoque;
+        document.getElementById('avaliacao').value = data.avaliacao;
+        document.getElementById('imagem_url').value = data.imagem_url || '';
+        document.getElementById('descricao').value = data.descricao || '';
+        document.getElementById('bestseller').checked = data.bestseller;
+        document.getElementById('promocao').checked = data.promocao;
+        document.getElementById('ativo').checked = data.ativo;
+
+        modal.style.display = 'flex';
+      });
+  }
+
+  function confirmDelete(livroId, titulo) {
+    const modal = document.getElementById('deleteModal');
+    const form = document.getElementById('deleteForm');
+
+    document.getElementById('delete-livro-nome').textContent = titulo;
+    form.action = `/admin/produto/${livroId}/deletar`;
+
+    modal.style.display = 'flex';
+  }
+
+  function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+  }
+
+  // Fechar modal ao clicar fora
+  window.onclick = function (event) {
+    if (event.target.classList.contains('modal')) {
+      event.target.style.display = 'none';
+    }
+  }
+</script>
+{% endblock %}

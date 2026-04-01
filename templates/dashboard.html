@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Dashboard - BookStore{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Meu Dashboard</h1>
+            <p>Bem-vindo de volta, {{ current_user.nome }}!</p>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="dashboard-sidebar">
+                <div class="user-card">
+                    <div class="user-avatar">{{ current_user.nome[0].upper() }}</div>
+                    <h3>{{ current_user.nome }}</h3>
+                    <p>{{ current_user.email }}</p>
+                    <a href="{{ url_for('main.user_profile') }}" class="btn-secondary">Editar Perfil</a>
+                </div>
+                
+                <nav class="dashboard-nav">
+                    <a href="#pedidos" class="nav-item active">📦 Meus Pedidos</a>
+                    <a href="#favoritos" class="nav-item">❤️ Favoritos</a>
+                    <a href="{{ url_for('main.user_profile') }}" class="nav-item">👤 Perfil</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-item">🚪 Sair</a>
+                </nav>
+            </div>
+            
+            <div class="dashboard-main">
+                <section id="pedidos" class="dashboard-section">
+                    <h2>Meus Pedidos</h2>
+                    {% if pedidos %}
+                    <div class="orders-list">
+                        {% for pedido in pedidos %}
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <h3>Pedido #{{ pedido.id }}</h3>
+                                    <p class="order-date">{{ pedido.data_pedido.strftime('%d/%m/%Y %H:%M') }}</p>
+                                </div>
+                                <span class="status-badge status-{{ pedido.status.lower() }}">
+                                    {{ pedido.status }}
+                                </span>
+                            </div>
+                            
+                            <div class="order-items">
+                                {% for item in pedido.itens %}
+                                <div class="order-item">
+                                    <img src="{{ item.livro.imagem_url or 'https://via.placeholder.com/80x100' }}" 
+                                         alt="{{ item.livro.titulo }}">
+                                    <div class="item-info">
+                                        <h4>{{ item.livro.titulo }}</h4>
+                                        <p>{{ item.livro.autor }}</p>
+                                        <p>Quantidade: {{ item.quantidade }}</p>
+                                    </div>
+                                    <div class="item-price">
+                                        R$ {{ "%.2f"|format(item.preco_unitario * item.quantidade) }}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="order-footer">
+                                <p><strong>Endereço:</strong> {{ pedido.endereco_entrega }}</p>
+                                <div class="order-total">
+                                    <span>Total:</span>
+                                    <strong>R$ {{ "%.2f"|format(pedido.total) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <span class="empty-icon">📦</span>
+                        <h3>Nenhum pedido ainda</h3>
+                        <p>Explore nossa coleção e faça seu primeiro pedido!</p>
+                        <a href="{{ url_for('main.livros') }}" class="btn-primary">Explorar Livros</a>
+                    </div>
+                    {% endif %}
+                </section>
+                
+                <section id="favoritos" class="dashboard-section">
+                    <h2>Meus Favoritos</h2>
+                    {% if favoritos %}
+                    <div class="favorites-grid">
+                        {% for favorito in favoritos %}
+                        <div class="book-item">
+                            <button class="remove-favorite" 
+                                    onclick="window.location.href='{{ url_for('main.remover_favorito', livro_id=favorito.livro_id) }}'">
+                                ❌
+                            </button>
+                            
+                            <a href="{{ url_for('main.livro_detalhe', livro_id=favorito.livro_id) }}">
+                                <img src="{{ favorito.livro.imagem_url or 'https://via.placeholder.com/300x400' }}" 
+                                     alt="{{ favorito.livro.titulo }}" class="book-cover">
+                            </a>
+                            
+                            <div class="book-info">
+                                <span class="book-category">{{ favorito.livro.categoria }}</span>
+                                <h3 class="book-title">{{ favorito.livro.titulo }}</h3>
+                                <p class="book-author">{{ favorito.livro.autor }}</p>
+                                <div class="book-price">
+                                    <span class="price-current">R$ {{ "%.2f"|format(favorito.livro.preco) }}</span>
+                                </div>
+                                <form action="{{ url_for('main.adicionar_carrinho', livro_id=favorito.livro_id) }}" 
+                                      method="POST">
+                                    <button type="submit" class="btn-primary btn-small">
+                                        Adicionar ao Carrinho
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <span class="empty-icon">❤️</span>
+                        <h3>Nenhum favorito ainda</h3>
+                        <p>Adicione livros aos favoritos para salvá-los aqui!</p>
+                        <a href="{{ url_for('main.livros') }}" class="btn-primary">Explorar Livros</a>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

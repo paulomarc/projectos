@@ -1,0 +1,233 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Visão Geral{% endblock %}
+{% block page_title %}Visão Geral{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <!-- Estatísticas em Cards - Top Row -->
+  <div class="stats-grid-top">
+    <div class="stat-card conversion">
+      <div class="stat-content">
+        <p class="stat-label">Taxa de Conversão</p>
+        <h3 class="stat-value">{{ "%.1f"|format(taxa_conversao|default(37.5)) }}%</h3>
+      </div>
+      <div class="stat-icon-circle green">
+        <i class="fas fa-check"></i>
+      </div>
+    </div>
+
+    <div class="stat-card products-sold">
+      <div class="stat-content">
+        <p class="stat-label">Produtos Vendidos</p>
+        <h3 class="stat-value">{{ produtos_vendidos|default(20) }}</h3>
+      </div>
+      <div class="stat-icon-circle blue">
+        <i class="fas fa-box"></i>
+      </div>
+    </div>
+
+    <div class="stat-card delivery-rate">
+      <div class="stat-content">
+        <p class="stat-label">Taxa de Entrega</p>
+        <h3 class="stat-value">{{ "%.1f"|format(taxa_entrega|default(94.3)) }}%</h3>
+      </div>
+      <div class="stat-icon-circle purple">
+        <i class="fas fa-truck"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos de Receita e Pedidos -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3 class="chart-title">Receita Mensal</h3>
+      <canvas id="receitaChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3 class="chart-title">Pedidos Mensais</h3>
+      <canvas id="pedidosChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Top 5 Livros Tables -->
+  <div class="tables-grid">
+    <!-- Top 5 Livros Mais Vendidos por Quantidade -->
+    <div class="table-card">
+      <h3 class="table-title">Top 5 Livros Mais Vendidos (Quantidade)</h3>
+      <div class="table-responsive">
+        <table class="top-books-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Livro</th>
+              <th>Autor</th>
+              <th>Qtd</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for livro in (top_livros_quantidade|default([])) %}
+            <tr>
+              <td><span class="rank-number rank-{{ loop.index }}">{{ loop.index }}</span></td>
+              <td>{{ livro.titulo }}</td>
+              <td>{{ livro.autor }}</td>
+              <td><strong>{{ livro.total_quantidade }}</strong></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center">Nenhuma venda registrada</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top 5 Livros por Receita -->
+    <div class="table-card">
+      <h3 class="table-title">Top 5 Livros por Receita</h3>
+      <div class="table-responsive">
+        <table class="top-books-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Livro</th>
+              <th>Autor</th>
+              <th>Receita</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for livro in (top_livros_receita|default([])) %}
+            <tr>
+              <td><span class="rank-number rank-{{ loop.index }}">{{ loop.index }}</span></td>
+              <td>{{ livro.titulo }}</td>
+              <td>{{ livro.autor }}</td>
+              <td><strong>R$ {{ "%.2f"|format(livro.receita) }}</strong></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center">Nenhuma venda registrada</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  var receitaData = [13000, 15000, 19000, 18000, 22000, 24000];
+  var pedidosData = [45, 52, 60, 55, 70, 80];
+
+  var receitaCtx = document.getElementById('receitaChart');
+  if (receitaCtx) {
+    receitaCtx = receitaCtx.getContext('2d');
+    new Chart(receitaCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        datasets: [{
+          label: 'Receita',
+          data: receitaData,
+          borderColor: '#4A90E2',
+          backgroundColor: 'transparent',
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: '#4A90E2',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff',
+            titleColor: '#333',
+            bodyColor: '#666',
+            borderColor: '#ddd',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: false,
+            callbacks: {
+              label: function (context) {
+                return 'R$ ' + context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f0f0f0', drawBorder: false },
+            ticks: { color: '#999', font: { size: 11 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#999', font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+
+  var pedidosCtx = document.getElementById('pedidosChart');
+  if (pedidosCtx) {
+    pedidosCtx = pedidosCtx.getContext('2d');
+    new Chart(pedidosCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        datasets: [{
+          label: 'Pedidos',
+          data: pedidosData,
+          backgroundColor: '#10B981',
+          borderRadius: 4,
+          barThickness: 40
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff',
+            titleColor: '#333',
+            bodyColor: '#666',
+            borderColor: '#ddd',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: false,
+            callbacks: {
+              label: function (context) {
+                return context.parsed.y + ' pedidos';
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f0f0f0', drawBorder: false },
+            ticks: { color: '#999', font: { size: 11 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#999', font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

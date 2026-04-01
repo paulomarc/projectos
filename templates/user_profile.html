@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Perfil - BookStore{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="container">
+        <div class="profile-header">
+            <h1>Meu Perfil</h1>
+            <p>Gerencie suas informações pessoais</p>
+        </div>
+        
+        <div class="profile-grid">
+            <div class="profile-sidebar">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar-large">{{ current_user.nome[0].upper() }}</div>
+                    <button class="btn-change-avatar">Alterar Foto</button>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-icon">📚</span>
+                        <div>
+                            <strong>{{ current_user.pedidos|length }}</strong>
+                            <span>Pedidos</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">❤️</span>
+                        <div>
+                            <strong>{{ current_user.favoritos|length }}</strong>
+                            <span>Favoritos</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">⭐</span>
+                        <div>
+                            <strong>4.8</strong>
+                            <span>Avaliações</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-main">
+                <div class="profile-section">
+                    <h2>Informações Pessoais</h2>
+                    <form action="{{ url_for('main.user_profile') }}" method="POST" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nome">Nome Completo</label>
+                                <input type="text" id="nome" name="nome" value="{{ current_user.nome }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">E-mail</label>
+                                <input type="email" id="email" name="email" value="{{ current_user.email }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="telefone">Telefone</label>
+                                <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000">
+                            </div>
+                            <div class="form-group">
+                                <label for="data_nascimento">Data de Nascimento</label>
+                                <input type="date" id="data_nascimento" name="data_nascimento">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="endereco">Endereço</label>
+                            <textarea id="endereco" name="endereco" rows="3" placeholder="Rua, número, complemento"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-save">Salvar Alterações</button>
+                    </form>
+                </div>
+                
+                <div class="profile-section">
+                    <h2>Segurança</h2>
+                    <form action="{{ url_for('main.user_profile') }}" method="POST" class="profile-form">
+                        <div class="form-group">
+                            <label for="senha_atual">Senha Atual</label>
+                            <input type="password" id="senha_atual" name="senha_atual" placeholder="••••••••">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nova_senha">Nova Senha</label>
+                                <input type="password" id="nova_senha" name="nova_senha" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmar_nova_senha">Confirmar Nova Senha</label>
+                                <input type="password" id="confirmar_nova_senha" name="confirmar_nova_senha" placeholder="••••••••">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-save">Alterar Senha</button>
+                    </form>
+                </div>
+                
+                <div class="profile-section">
+                    <h2>Preferências</h2>
+                    <div class="preferences-list">
+                        <div class="preference-item">
+                            <div>
+                                <h4>Newsletter</h4>
+                                <p>Receba novidades e ofertas por e-mail</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div>
+                                <h4>Notificações de Pedidos</h4>
+                                <p>Seja notificado sobre o status dos seus pedidos</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div>
+                                <h4>Recomendações Personalizadas</h4>
+                                <p>Receba sugestões de livros baseadas no seu gosto</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-section danger-zone">
+                    <h2>Zona de Perigo</h2>
+                    <p>Ações irreversíveis relacionadas à sua conta</p>
+                    <button class="btn-danger">Excluir Conta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-container {
+    padding: 40px 0;
+    background: var(--surface);
+    min-height: calc(100vh - 200px);
+}
+
+.profile-header {
+    margin-bottom: 40px;
+}
+
+.profile-header h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 32px;
+}
+
+.profile-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profile-avatar-section {
+    background: white;
+    padding: 32px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.profile-avatar-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 700;
+    margin: 0 auto 16px;
+}
+
+.btn-change-avatar {
+    padding: 10px 20px;
+    background: var(--surface);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.profile-stats {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stat-icon {
+    font-size: 32px;
+}
+
+.stat-item strong {
+    display: block;
+    font-size: 24px;
+}
+
+.stat-item span {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.profile-section {
+    background: white;
+    padding: 32px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.profile-section h2 {
+    font-size: 20px;
+    margin-bottom: 24px;
+}
+
+.profile-form {
+    max-width: 600px;
+}
+
+.btn-save {
+    padding: 12px 32px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+.preferences-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.preference-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: 8px;
+}
+
+.preference-item h4 {
+    margin-bottom: 4px;
+}
+
+.preference-item p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 28px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--success-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+.danger-zone {
+    border: 2px solid var(--danger-color);
+}
+
+.danger-zone h2 {
+    color: var(--danger-color);
+}
+
+.btn-danger {
+    padding: 12px 32px;
+    background: var(--danger-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+@media (max-width: 1024px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

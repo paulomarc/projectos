@@ -1,0 +1,179 @@
+{%extends "base.html" %}
+{% block title %}Finalizar Pedido - BookStore{% endblock %}
+{% block content %}
+<div class="checkout-container">
+    <div class="container">
+        <div class="checkout-header">
+            <h1>Finalizar Pedido</h1>
+            <div class="checkout-steps">
+                <div class="step active">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Carrinho</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step active">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Endereco</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Pagamento</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-grid">
+            <div class="checkout-main">
+                <div class="checkout-section">
+                    <h2>(emoji de caixa) Intens do Pedido</h2>
+                    <div class="checkout-items">
+                        {% for item in itens %}
+                        <div class="checkout-item">
+                            <img src="{{ item.livro.imagem_url or 'https://via.placeholder.com/80x100' }}"
+                                alt="{{ item.livro.titulo }}">
+                            <div class="item-details">
+                                <h3>{{ item.livro.titulo }}</h3>
+                                <p>{{ item.livro.autor }}</p>
+                                <p class="item-category">{{item.livro.categoria}}</p>
+                            </div>
+
+                            <div class="item-quantity">
+                                <span>Qtd: {{item.quantidade }}</span>
+                            </div>
+                            <div class="item-price">
+                                <strong>MZN {{"%.2f" | format(item.livro.preco * item.quantidade) }}</strong>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="checkout-setion">
+                    <h2>(emoji de localizacao) Endereco de entrega</h2>
+                    <form action="{{url_for('main.checkout') }}" method="POST" id="checkout-form">
+                        <div class="form-group">
+                            <label for="endereco">Endereco Completo</label>
+                            <textarea type="text" id="endereco" name="endereco" rows="4" required
+                                placeholder="Rua, numero, complemento, bairro, cidade, estado, Codigo postal"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cep">Codigo postal</label>
+                                <input type="text" id="cep" name="cep" placeholder="0000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cidade">Cidade</label>
+                                <input type="text" id="cidade" name="cidade" required>
+                            </div>
+                        </div>
+                        <div class="form row">
+                            <div class="form-group">
+                                <label for="provincia">Provincia</label>
+                                <select id="provincia" name="provincia" required>
+                                    <option value="">Selecione</option>
+                                    <option value="">Maputo (Provincia)</option>
+                                    <option value="">Maputo (Cidade)</option>
+                                    <option value="">Gaza</option>
+                                    <option value="">Inhambane</option>
+                                    <option value="">Sofala</option>
+                                    <option value="">Manica</option>
+                                    <option value="">Tete</option>
+                                    <option value="">Zambezia</option>
+                                    <option value="">Nampula</option>
+                                    <option value="">Cabo Delgado</option>
+                                    <option value="">Niassa</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefone">Telefone</label>
+                                <input type="tel" id="telefone" name="telefone" placeholder="(+258)800-000-000"
+                                    required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="checkout-setion">
+                    <h2>(emoji de cartao)Metodo de Pagamento</h2>
+                    <div class="payment-methods">
+                        <label class="payment-options">
+                            <input type="radio" name="payment" value="credit" checked>
+                            <div class="payment-card">
+                                <span class="payment-icon">(emoji de cartao)</span>
+                                <div>
+                                    <strong>Cartao de credito</strong>
+                                    <p>Parcelamento ate 4x</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-options">
+                            <input type="radio" name="payment" value="debit">
+                            <div class="payment-card">
+                                <span class="payment-icon">(emoji de saco de dinheiro)</span>
+                                <div>
+                                    <strong>Cartao de debito</strong>
+                                    <p>Pagamento a vista</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment option">
+                            <input type="radio" name="payment" value="carteira movel">
+                            <div class="payment-card">
+                                <span class="payment-icon">(emoji de celular)</span>
+                                <div>
+                                    <strong>Emola, M-Pesa,M-Kesh</strong>
+                                    <p>Aprovacao instantane</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-sidebar">
+                <div class="order-summary">
+                    <h3>Resumo do pedido</h3>
+
+                    <div class="summary-row">
+                        <span> Subtotal ({{itens|length}} itens)</span>
+                        <span>MZN {{"%.2f"|format(total) }}</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Frete</span>
+                        <span class="text-success">Gratis</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span> Desconto</span>
+                        <span class="text-success">- MZN 0,00</span>
+                    </div>
+
+                    <div class="summary-divider"></div>
+                    <div class="summary-total">
+                        <span> Total</span>
+                        <strong> MZN {{"%.2f"|format(total) }}</strong>
+                    </div>
+
+                    <button type="submit" form="checkout-form" class="btn-checkout"> Finalizar Pedido</button>
+
+                    <div class="security-badges">
+                        <span>(emoji de cadeado) Pagamento Seguro</span>
+                        <span>(emoji de caixa) Entrega Garantida</span>
+                    </div>
+                </div>
+                <div class="promo-code">
+                    <h4>Cupom de Desconto</h4>
+                    <div class="promo-input-group">
+                        <input type="text" placeholder="Digite o seu cupom">
+                        <button class="btn-apply">Aplicar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

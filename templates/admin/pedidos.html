@@ -1,0 +1,260 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Gerenciamento de Pedidos{% endblock %}
+{% block page_title %}Gerenciamento de Pedidos{% endblock %}
+
+{% block content %}
+<div class="pedidos-container">
+  <!-- Filtros -->
+  <div class="filters-section">
+    <form method="GET" action="{{ url_for('admin.pedidos') }}" class="filters-form">
+      <div class="filter-group">
+        <label for="status">Status</label>
+        <select name="status" id="status" class="form-select">
+          <option value="">Todos</option>
+          <option value="Pendente" {% if status_filter=='Pendente' %}selected{% endif %}>Pendente</option>
+          <option value="Confirmado" {% if status_filter=='Confirmado' %}selected{% endif %}>Confirmado</option>
+          <option value="Enviado" {% if status_filter=='Enviado' %}selected{% endif %}>Enviado</option>
+          <option value="Entregue" {% if status_filter=='Entregue' %}selected{% endif %}>Entregue</option>
+          <option value="Cancelado" {% if status_filter=='Cancelado' %}selected{% endif %}>Cancelado</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="data_inicio">Data Início</label>
+        <input type="date" name="data_inicio" id="data_inicio" class="form-input">
+      </div>
+
+      <div class="filter-group">
+        <label for="data_fim">Data Fim</label>
+        <input type="date" name="data_fim" id="data_fim" class="form-input">
+      </div>
+
+      <div class="filter-group">
+        <label for="busca">Buscar</label>
+        <input type="text" name="busca" id="busca" placeholder="ID ou cliente..." class="form-input">
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn-filter">
+          <i class="fas fa-filter"></i> Filtrar
+        </button>
+        <a href="{{ url_for('admin.pedidos') }}" class="btn-clear">
+          <i class="fas fa-times"></i> Limpar
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabela de Pedidos -->
+  <div class="pedidos-table-section">
+    <div class="section-header">
+      <h2>
+        <i class="fas fa-list"></i>
+        Lista de Pedidos
+        <span class="badge">{{ pedidos|length }}</span>
+      </h2>
+    </div>
+
+    <div class="table-responsive">
+      <table class="pedidos-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Data</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pedido in pedidos %}
+          <tr>
+            <td><strong>#{{ pedido.id }}</strong></td>
+            <td>
+              <div class="cliente-info">
+                <i class="fas fa-user-circle"></i>
+                <div>
+                  <p class="cliente-nome">{{ pedido.usuario.nome }}</p>
+                  <p class="cliente-email">{{ pedido.usuario.email }}</p>
+                </div>
+              </div>
+            </td>
+            <td>{{ pedido.data_pedido.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ pedido.itens|length }} item(s)</td>
+            <td><strong>{{ "%.2f"|format(pedido.total) }} MT</strong></td>
+            <td>
+              <span class="status-badge status-{{ pedido.status.lower() }}">
+                {{ pedido.status }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action btn-view" data-pedido-id="{{ pedido.id }}" title="Ver Detalhes">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-action btn-edit" data-pedido-id="{{ pedido.id }}" title="Alterar Status">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center empty-state">
+              <i class="fas fa-inbox"></i>
+              <p>Nenhum pedido encontrado</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Detalhes do Pedido -->
+<div id="pedidoModal" class="modal">
+  <div class="modal-content modal-large">
+    <div class="modal-header">
+      <h2><i class="fas fa-receipt"></i> Detalhes do Pedido <span id="modal-pedido-id"></span></h2>
+      <button class="modal-close" onclick="closeModal('pedidoModal')">&times;</button>
+    </div>
+
+    <div class="modal-body" id="pedido-details">
+      <div class="loading">
+        <i class="fas fa-spinner fa-spin"></i>Carregando...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Alterar Status -->
+<div id="statusModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-edit"></i> Alterar Status do Pedido</h2>
+      <button class="modal-close" onclick="closeModal('statusModal')">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="statusForm" method="POST">
+        <input type="hidden" id="status-pedido-id" name="pedido_id">
+
+        <div class="form-group">
+          <label for="novo-status">Novo Status</label>
+          <select name="status" id="novo-status" class="form-select" required>
+            <option value="Pendente">Pendente</option>
+            <option value="Confirmado">Confirmado</option>
+            <option value="Enviado">Enviado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('statusModal')">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.btn-view').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pedidoId = this.getAttribute('data-pedido-id');
+        viewPedido(pedidoId);
+      });
+    });
+
+    document.querySelectorAll('.btn-edit').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pedidoId = this.getAttribute('data-pedido-id');
+        changeStatus(pedidoId);
+      });
+    });
+  });
+
+  function viewPedido(pedidoId) {
+    var modal = document.getElementById('pedidoModal');
+    var detailsContainer = document.getElementById('pedido-details');
+    document.getElementById('modal-pedido-id').textContent = '#' + pedidoId;
+
+    modal.style.display = 'flex';
+    detailsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>';
+
+    fetch('/admin/pedido/' + pedidoId)
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        var itemsHtml = data.itens.map(function (item) {
+          var img = item.imagem ? '<img src="' + item.imagem + '" alt="' + item.livro + '">' : '';
+          return '<tr>' +
+            '<td><div class="item-info">' + img + '<span>' + item.livro + '</span></div></td>' +
+            '<td>' + item.autor + '</td>' +
+            '<td>' + item.quantidade + '</td>' +
+            '<td>' + item.preco_unitario.toFixed(2) + ' MT</td>' +
+            '<td><strong>' + item.subtotal.toFixed(2) + ' MT</strong></td>' +
+            '</tr>';
+        }).join('');
+
+        detailsContainer.innerHTML =
+          '<div class="pedido-details-grid">' +
+          '<div class="detail-section">' +
+          '<h3><i class="fas fa-user"></i> Informações do Cliente</h3>' +
+          '<p><strong>Nome:</strong> ' + data.cliente + '</p>' +
+          '<p><strong>Email:</strong> ' + data.email + '</p>' +
+          '</div>' +
+          '<div class="detail-section">' +
+          '<h3><i class="fas fa-info-circle"></i> Informações do Pedido</h3>' +
+          '<p><strong>Data:</strong> ' + data.data + '</p>' +
+          '<p><strong>Status:</strong> <span class="status-badge status-' + data.status.toLowerCase() + '">' + data.status + '</span></p>' +
+          '<p><strong>Total:</strong> <span class="text-success">' + data.total.toFixed(2) + ' MT</span></p>' +
+          '</div>' +
+          '<div class="detail-section full-width">' +
+          '<h3><i class="fas fa-map-marker-alt"></i> Endereço de Entrega</h3>' +
+          '<p>' + (data.endereco || 'Não informado') + '</p>' +
+          '</div>' +
+          '<div class="detail-section full-width">' +
+          '<h3><i class="fas fa-shopping-bag"></i> Itens do Pedido</h3>' +
+          '<table class="items-table">' +
+          '<thead><tr>' +
+          '<th>Livro</th><th>Autor</th><th>Quantidade</th><th>Preço Unit.</th><th>Subtotal</th>' +
+          '</tr></thead>' +
+          '<tbody>' + itemsHtml + '</tbody>' +
+          '</table>' +
+          '</div>' +
+          '</div>';
+      })
+      .catch(function (error) {
+        detailsContainer.innerHTML = '<div class="error">Erro ao carregar detalhes do pedido</div>';
+      });
+  }
+
+  function changeStatus(pedidoId) {
+    var modal = document.getElementById('statusModal');
+    var form = document.getElementById('statusForm');
+
+    form.action = '/admin/pedido/' + pedidoId + '/status';
+    document.getElementById('status-pedido-id').value = pedidoId;
+
+    modal.style.display = 'flex';
+  }
+
+  function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+  }
+
+  window.onclick = function (event) {
+    if (event.target.classList.contains('modal')) {
+      event.target.style.display = 'none';
+    }
+  }
+</script>
+{% endblock %}

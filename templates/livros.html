@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Livros - BookStore{% endblock %}
+
+{% block content %}
+<div class="catalog-container">
+    <div class="container">
+        <div class="catalog-header">
+            {% if is_bestseller %}
+            <h1>📈 Bestsellers</h1>
+            <p>Os livros mais vendidos e amados pelos nossos leitores</p>
+            {% else %}
+            <h1>Nosso Catálogo</h1>
+            <p>Explore nossa coleção completa de livros</p>
+            {% endif %}
+        </div>
+
+        <div class="catalog-grid">
+            <aside class="catalog-sidebar">
+                <div class="filter-section">
+                    <h3>Categorias</h3>
+                    <div class="filter-list">
+                        <a href="{{ url_for('main.livros') }}"
+                            class="filter-item {% if not categoria_selecionada %}active{% endif %}">
+                            Todas as Categorias
+                        </a>
+                        {% for cat in categorias %}
+                        <a href="{{ url_for('main.livros', categoria=cat[0]) }}"
+                            class="filter-item {% if categoria_selecionada == cat[0] %}active{% endif %}">
+                            {{ cat[0] }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Preço</h3>
+                    <div class="price-filter">
+                        <input type="range" min="0" max="200" value="100" class="price-slider">
+                        <div class="price-range">
+                            <span>MT 0</span>
+                            <span>MT 200</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Avaliação</h3>
+                    <div class="filter-list">
+                        <label class="filter-checkbox">
+                            <input type="checkbox">
+                            <span>⭐⭐⭐⭐⭐ 5 estrelas</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox">
+                            <span>⭐⭐⭐⭐ 4+ estrelas</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox">
+                            <span>⭐⭐⭐ 3+ estrelas</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Disponibilidade</h3>
+                    <div class="filter-list">
+                        <label class="filter-checkbox">
+                            <input type="checkbox">
+                            <span>Em estoque</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox">
+                            <span>Bestsellers</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox">
+                            <span>Em promoção</span>
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="catalog-main">
+                <div class="catalog-toolbar">
+                    <div class="results-count">
+                        Mostrando {{ livros|length }} livro(s)
+                    </div>
+                    <div class="sort-options">
+                        <label>Ordenar por:</label>
+                        <select class="sort-select">
+                            <option>Mais relevantes</option>
+                            <option>Menor preço</option>
+                            <option>Maior preço</option>
+                            <option>Mais vendidos</option>
+                            <option>Melhor avaliados</option>
+                        </select>
+                    </div>
+                </div>
+
+                {% if livros %}
+                <div class="books-grid">
+                    {% for livro in livros %}
+                    <div class="book-item">
+                        {% if livro.bestseller %}
+                        <span class="badge badge-bestseller">Bestseller</span>
+                        {% endif %}
+                        {% if livro.promocao %}
+                        <span class="badge badge-promo">Promoção</span>
+                        {% endif %}
+
+                        <div class="book-media">
+                            <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">
+                                <img src="{{ livro.imagem_url or 'https://via.placeholder.com/300x400?text=Livro' }}"
+                                    alt="{{ livro.titulo }}" class="book-cover">
+                            </a>
+                            <div class="book-overlay">
+                                <form action="{{ url_for('main.adicionar_carrinho', livro_id=livro.id) }}"
+                                    method="POST">
+                                    <button type="submit" class="overlay-btn" title="Adicionar ao Carrinho">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="9" cy="21" r="1"></circle>
+                                            <circle cx="20" cy="21" r="1"></circle>
+                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6">
+                                            </path>
+                                        </svg>
+                                    </button>
+                                </form>
+                                <a href="{{ url_for('main.adicionar_favoritos', livro_id=livro.id) }}"
+                                    class="overlay-btn" title="Adicionar aos Favoritos">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path
+                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                        </path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="book-info">
+                            <span class="book-category">{{ livro.categoria }}</span>
+                            <h3 class="book-title">
+                                <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">{{ livro.titulo }}</a>
+                            </h3>
+                            <p class="book-author">{{ livro.autor }}</p>
+                            <div class="book-rating">
+                                {% for i in range(5) %}
+                                {% if i < livro.avaliacao %}⭐{% else %}☆{% endif %} {% endfor %} <span>({{
+                                    livro.num_avaliacoes }})</span>
+                            </div>
+                            <div class="book-price">
+                                <span class="price-current">MT {{ "%.2f"|format(livro.preco) }}</span>
+                                {% if livro.preco_original %}
+                                <span class="price-original">MT {{ "%.2f"|format(livro.preco_original) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon">📚</span>
+                    <h3>Nenhum livro encontrado</h3>
+                    <p>Tente ajustar seus filtros de busca</p>
+                    <a href="{{ url_for('main.livros') }}" class="btn-primary">Ver Todos os Livros</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .catalog-container {
+        padding: 40px 0;
+        background: var(--surface);
+        min-height: calc(100vh - 200px);
+    }
+
+    .catalog-header {
+        text-align: center;
+        margin-bottom: 48px;
+    }
+
+    .catalog-header h1 {
+        font-size: 40px;
+        margin-bottom: 8px;
+    }
+
+    .catalog-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 32px;
+    }
+
+    .catalog-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .filter-section {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+    }
+
+    .filter-section h3 {
+        font-size: 16px;
+        margin-bottom: 16px;
+        font-weight: 600;
+    }
+
+    .filter-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .filter-item {
+        display: block;
+        padding: 10px 12px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: 6px;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .filter-item:hover,
+    .filter-item.active {
+        background: var(--surface);
+        color: var(--text-primary);
+    }
+
+    .filter-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .price-slider {
+        width: 100%;
+        margin-bottom: 12px;
+    }
+
+    .price-range {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+    .catalog-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding: 16px 24px;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .results-count {
+        font-weight: 600;
+    }
+
+    .sort-options {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sort-select {
+        padding: 8px 16px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .book-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .btn-add-cart {
+        flex: 1;
+        padding: 10px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-favorite {
+        padding: 10px 14px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    @media (max-width: 1024px) {
+        .catalog-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .catalog-sidebar {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

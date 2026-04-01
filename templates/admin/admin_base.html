@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Dashboard{% endblock %} - BookStore Admin</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Admin CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-book"></i>
+        <div>
+          <h2 class="sidebar-title">Admin Livraria</h2>
+          <p class="sidebar-subtitle">Painel de Administração</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin.dashboard') }}"
+          class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+          <i class="fas fa-chart-line"></i>
+          <span>Visão Geral</span>
+        </a>
+
+        <a href="{{ url_for('admin.pedidos') }}"
+          class="nav-item {% if request.endpoint == 'admin.pedidos' %}active{% endif %}">
+          <i class="fas fa-receipt"></i>
+          <span>Pedidos</span>
+        </a>
+
+        <a href="{{ url_for('admin.produtos') }}"
+          class="nav-item {% if request.endpoint == 'admin.produtos' %}active{% endif %}">
+          <i class="fas fa-boxes"></i>
+          <span>Produtos</span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a href="{{ url_for('main.home') }}" class="nav-item">
+          <i class="fas fa-home"></i>
+          <span>Ir para o Site</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <div class="user-details">
+            <p class="user-name">{{ current_user.nome }}</p>
+            <p class="user-role">Administrador</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <!-- Header -->
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+
+        <div class="header-right">
+          <div class="admin-user-info">
+            <p class="admin-user-name">Admin User</p>
+            <p class="admin-user-email">admin@livraria.com</p>
+          </div>
+          <div class="user-avatar-header">A</div>
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          <i
+            class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+          <span>{{ message }}</span>
+          <button class="alert-close" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Page Content -->
+      <div class="admin-content">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Admin JavaScript -->
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block title %}BookStore - Descubra seu próximo livro favorito{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge">✨ Mais de 10.000 livros disponíveis</div>
+                <h1 class="hero-title">Descubra seu próximo livro favorito</h1>
+                <p class="hero-subtitle">
+                    Explore nossa coleção cuidadosamente selecionada de livros de todos os gêneros.
+                    De clássicos atemporais a lançamentos mais recentes.
+                </p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('main.livros') }}" class="btn-primary-large">Explorar Livros</a>
+                    <a href="{{ url_for('main.livros') }}?bestseller=true" class="btn-secondary-large">Ver
+                        Bestsellers</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number">10k+</span>
+                        <span class="stat-label">Livros</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">50k+</span>
+                        <span class="stat-label">Leitores</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">4.9★</span>
+                        <span class="stat-label">Avaliação</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-images">
+                <div class="book-card floating">
+                    <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=300&h=400&fit=crop"
+                        alt="Livro 1">
+                </div>
+                <div class="book-card floating-delayed">
+                    <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=400&fit=crop"
+                        alt="Livro 2">
+                </div>
+                <div class="book-card floating">
+                    <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=300&h=400&fit=crop"
+                        alt="Livro 3">
+                </div>
+                <div class="book-card floating-delayed">
+                    <img src="https://images.unsplash.com/photo-1592496431122-2349e0fbc666?w=300&h=400&fit=crop"
+                        alt="Livro 4">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="featured-books">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2>Livros em Destaque</h2>
+                <p>Descubra nossa seleção especial de livros imperdíveis</p>
+            </div>
+            <a href="{{ url_for('main.livros') }}" class="link-with-arrow">Ver todos <svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg></a>
+        </div>
+
+        <div class="books-grid">
+            {% for livro in livros_destaque %}
+            <div class="book-item">
+                {% if livro.bestseller %}
+                <span class="badge badge-bestseller">Bestseller</span>
+                {% endif %}
+                {% if livro.promocao %}
+                <span class="badge badge-promo">Promoção</span>
+                {% endif %}
+
+                <div class="book-media">
+                    <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">
+                        <img src="{{ livro.imagem_url or 'https://via.placeholder.com/300x400?text=Livro' }}"
+                            alt="{{ livro.titulo }}" class="book-cover">
+                    </a>
+                    <div class="book-overlay">
+                        <form action="{{ url_for('main.adicionar_carrinho', livro_id=livro.id) }}" method="POST">
+                            <button type="submit" class="overlay-btn" title="Adicionar ao Carrinho">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </button>
+                        </form>
+                        <a href="{{ url_for('main.adicionar_favoritos', livro_id=livro.id) }}" class="overlay-btn"
+                            title="Adicionar aos Favoritos">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="book-info">
+                    <span class="book-category">{{ livro.categoria }}</span>
+                    <h3 class="book-title">
+                        <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">{{ livro.titulo }}</a>
+                    </h3>
+                    <p class="book-author">{{ livro.autor }}</p>
+                    <div class="book-rating">
+                        {% for i in range(5) %}
+                        {% if i < livro.avaliacao %} <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                            viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                            </polygon></svg>
+                            {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg>
+                            {% endif %}
+                            {% endfor %}
+                            <span>({{ livro.num_avaliacoes }})</span>
+                    </div>
+                    <div class="book-price">
+                        <span class="price-current">MT {{ "%.2f"|format(livro.preco) }}</span>
+                        {% if livro.preco_original %}
+                        <span class="price-original">MT {{ "%.2f"|format(livro.preco_original) }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="featured-books" style="background: #f8fafc;">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <div class="hero-badge" style="margin-bottom: 12px; background: #dbeafe; color: #1e40af;">🆕 Recém
+                    Adicionados</div>
+                <h2>Novos Livros</h2>
+                <p>Confira os livros mais recentes em nosso catálogo</p>
+            </div>
+            <a href="{{ url_for('main.livros') }}" class="link-with-arrow">Ver todos <svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg></a>
+        </div>
+
+        <div class="books-grid">
+            {% for livro in livros_novos %}
+            <div class="book-item">
+                {% if livro.bestseller %}
+                <span class="badge badge-bestseller">Bestseller</span>
+                {% endif %}
+                {% if livro.promocao %}
+                <span class="badge badge-promo">Promoção</span>
+                {% endif %}
+
+                <div class="book-media">
+                    <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">
+                        <img src="{{ livro.imagem_url or 'https://via.placeholder.com/300x400?text=Livro' }}"
+                            alt="{{ livro.titulo }}" class="book-cover">
+                    </a>
+                    <div class="book-overlay">
+                        <form action="{{ url_for('main.adicionar_carrinho', livro_id=livro.id) }}" method="POST">
+                            <button type="submit" class="overlay-btn" title="Adicionar ao Carrinho">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </button>
+                        </form>
+                        <a href="{{ url_for('main.adicionar_favoritos', livro_id=livro.id) }}" class="overlay-btn"
+                            title="Adicionar aos Favoritos">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="book-info">
+                    <span class="book-category">{{ livro.categoria }}</span>
+                    <h3 class="book-title">
+                        <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">{{ livro.titulo }}</a>
+                    </h3>
+                    <p class="book-author">{{ livro.autor }}</p>
+                    <div class="book-rating">
+                        {% for i in range(5) %}
+                        {% if i < livro.avaliacao %} <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                            viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                            </polygon></svg>
+                            {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg>
+                            {% endif %}
+                            {% endfor %}
+                            <span>({{ livro.num_avaliadores }})</span>
+                    </div>
+                    <div class="book-price">
+                        <span class="price-current">R$ {{ "%.2f"|format(livro.preco) }}</span>
+                        {% if livro.preco_original %}
+                        <span class="price-original">R$ {{ "%.2f"|format(livro.preco_original) }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="bestsellers-week">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <div class="hero-badge" style="margin-bottom: 12px; background: #fef3c7; color: #92400e;">📈 Trending
+                </div>
+                <h2>Bestsellers da Semana</h2>
+                <p>Os livros mais vendidos e amados pelos nossos leitores</p>
+            </div>
+            <a href="{{ url_for('main.livros') }}?bestseller=true" class="link-with-arrow">Ver ranking completo <svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg></a>
+        </div>
+
+        <div class="bestsellers-grid">
+            {% for livro in bestsellers %}
+            <div class="bestseller-card">
+                <div class="bestseller-rank">#{{ loop.index }}</div>
+                {% if livro.bestseller %}
+                <span class="badge badge-bestseller">Bestseller</span>
+                {% endif %}
+                {% if livro.promocao %}
+                <span class="badge badge-promo">Promoção</span>
+                {% endif %}
+
+                <div class="book-media">
+                    <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">
+                        <img src="{{ livro.imagem_url or 'https://via.placeholder.com/300x400?text=Livro' }}"
+                            alt="{{ livro.titulo }}" class="book-cover">
+                    </a>
+                    <div class="book-overlay">
+                        <form action="{{ url_for('main.adicionar_carrinho', livro_id=livro.id) }}" method="POST">
+                            <button type="submit" class="overlay-btn" title="Adicionar ao Carrinho">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </button>
+                        </form>
+                        <a href="{{ url_for('main.adicionar_favoritos', livro_id=livro.id) }}" class="overlay-btn"
+                            title="Adicionar aos Favoritos">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="book-info">
+                    <span class="book-category">{{ livro.categoria }}</span>
+                    <h3 class="book-title">
+                        <a href="{{ url_for('main.livro_detalhe', livro_id=livro.id) }}">{{ livro.titulo }}</a>
+                    </h3>
+                    <p class="book-author">{{ livro.autor }}</p>
+                    <div class="book-rating">
+                        {% for i in range(5) %}
+                        {% if i < livro.avaliacao %} <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                            viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                            </polygon></svg>
+                            {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg>
+                            {% endif %}
+                            {% endfor %}
+                            <span>({{ livro.avaliacao }})</span>
+                    </div>
+                    <div class="book-price">
+                        <span class="price-current">MT {{ "%.2f"|format(livro.preco) }}</span>
+                        {% if livro.preco_original %}
+                        <span class="price-original">MT {{ "%.2f"|format(livro.preco_original) }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="categories">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2>Explore por Categoria</h2>
+                <p>Encontre exatamente o que você está procurando</p>
+            </div>
+        </div>
+
+        <div class="categories-grid">
+            <a href="{{ url_for('main.livros', categoria='Romance') }}" class="category-card">
+                <div class="category-icon" style="background: linear-gradient(135deg, #ff6b9d 0%, #c86dd7 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                </div>
+                <h3>Romance</h3>
+                <p>2.3k+ livros</p>
+            </a>
+
+            <a href="{{ url_for('main.livros', categoria='Ficção Científica') }}" class="category-card">
+                <div class="category-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z">
+                        </path>
+                        <path
+                            d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z">
+                        </path>
+                        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+                        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+                    </svg>
+                </div>
+                <h3>Ficção Científica</h3>
+                <p>1.8k+ livros</p>
+            </a>
+
+            <a href="{{ url_for('main.livros', categoria='Mistério') }}" class="category-card">
+                <div class="category-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </div>
+                <h3>Mistério</h3>
+                <p>1.5k+ livros</p>
+            </a>
+
+            <a href="{{ url_for('main.livros', categoria='Fantasia') }}" class="category-card">
+                <div class="category-icon" style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+                    </svg>
+                </div>
+                <h3>Fantasia</h3>
+                <p>2.1k+ livros</p>
+            </a>
+
+            <a href="{{ url_for('main.livros', categoria='Literatura') }}" class="category-card">
+                <div class="category-icon" style="background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+                <h3>Literatura</h3>
+                <p>3.2k+ livros</p>
+            </a>
+
+            <a href="{{ url_for('main.livros', categoria='Desenvolvimento') }}" class="category-card">
+                <div class="category-icon" style=" background: linear-gradient(135deg, #fddb92 0%, #d1fdff 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z">
+                        </path>
+                        <path d="M9 21h6"></path>
+                    </svg>
+                </div>
+                <h3>Desenvolvimento</h3>
+                <p>890+ livros</p>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
